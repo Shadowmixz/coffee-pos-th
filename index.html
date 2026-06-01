@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coffee SOP POS</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>Coffee SOP POS</h1>
+          <p id="currentDateLabel">ระบบคีย์ยอดขายและควบคุมต้นทุนร้าน</p>
+        </div>
+        <div class="date-tools">
+          <label for="workDate">วันที่ทำรายการ</label>
+          <input id="workDate" type="date" />
+          <button id="todayBtn" class="ghost-btn" type="button">วันนี้</button>
+        </div>
+      </header>
+
+      <section class="summary-grid" id="summaryCards"></section>
+
+      <nav class="tabs" id="mainTabs" aria-label="เมนูหลัก">
+        <button class="tab active" data-tab="pos" type="button">สั่งออเดอร์</button>
+        <button class="tab" data-tab="food" type="button">อาหาร</button>
+        <button class="tab" data-tab="drinks" type="button">เครื่องดื่ม</button>
+        <button class="tab" data-tab="ingredients" type="button">วัตถุดิบ</button>
+        <button class="tab" data-tab="pending" type="button">ออเดอร์รอชำระ</button>
+        <button class="tab" data-tab="reports" type="button">รายงาน</button>
+        <button class="tab" data-tab="sop" type="button">SOP</button>
+      </nav>
+
+      <main>
+        <section class="panel active" id="tab-pos"></section>
+        <section class="panel" id="tab-food"></section>
+        <section class="panel" id="tab-drinks"></section>
+        <section class="panel" id="tab-ingredients"></section>
+        <section class="panel" id="tab-pending"></section>
+        <section class="panel" id="tab-reports"></section>
+        <section class="panel" id="tab-sop"></section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="modalBackdrop">
+      <form class="modal" id="modalForm">
+        <div class="modal-header">
+          <h2 id="modalTitle">แก้ไขข้อมูล</h2>
+          <button class="icon-btn" id="modalClose" type="button" aria-label="ปิด">×</button>
+        </div>
+        <div class="modal-body" id="modalFields"></div>
+        <div class="modal-actions">
+          <button class="ghost-btn" id="modalCancel" type="button">ยกเลิก</button>
+          <button class="primary-btn" type="submit">บันทึก</button>
+        </div>
+      </form>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

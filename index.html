@@ -1,17 +1,25 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
     <title>Coffee SOP POS</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <div>
-          <h1>Coffee SOP POS</h1>
+        <div class="brand-section">
+          <div class="brand-header">
+            <h1>Coffee SOP POS</h1>
+            <button id="themeToggle" class="theme-toggle" type="button" aria-label="สลับโหมดแสง/มืด">🌞</button>
+          </div>
           <p id="currentDateLabel">ระบบคีย์ยอดขายและควบคุมต้นทุนร้าน</p>
+          <span class="sync-badge sync-local" id="syncStatus">💾 บันทึกเฉพาะเครื่อง</span>
         </div>
         <div class="date-tools">
           <label for="workDate">วันที่ทำรายการ</label>
@@ -28,8 +36,10 @@
         <button class="tab" data-tab="drinks" type="button">เครื่องดื่ม</button>
         <button class="tab" data-tab="ingredients" type="button">วัตถุดิบ</button>
         <button class="tab" data-tab="pending" type="button">ออเดอร์รอชำระ</button>
+        <button class="tab" data-tab="expenses" type="button">บันทึกรายจ่าย</button>
         <button class="tab" data-tab="reports" type="button">รายงาน</button>
         <button class="tab" data-tab="sop" type="button">SOP</button>
+        <button class="tab" data-tab="settings" type="button">ตั้งค่า</button>
       </nav>
 
       <main>
@@ -38,8 +48,10 @@
         <section class="panel" id="tab-drinks"></section>
         <section class="panel" id="tab-ingredients"></section>
         <section class="panel" id="tab-pending"></section>
+        <section class="panel" id="tab-expenses"></section>
         <section class="panel" id="tab-reports"></section>
         <section class="panel" id="tab-sop"></section>
+        <section class="panel" id="tab-settings"></section>
       </main>
     </div>
 
@@ -57,6 +69,11 @@
       </form>
     </div>
 
+    <!-- Firebase SDK Compat (ทำงานได้แบบไม่ต้องมี Server) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    
+    <!-- Application Logic -->
     <script src="app.js"></script>
   </body>
 </html>

@@ -1,3 +1,54 @@
+// ==========================================
+//  FIREBASE CONFIG
+//  วาง firebaseConfig ของคุณที่นี่ (หรือตั้งค่าผ่านเมนู 'ตั้งค่า' บนหน้าเว็บ)
+// ==========================================
+
+const firebaseConfig = {
+  // TODO: วาง config ของคุณที่นี่ (ถ้ามี)
+  // apiKey: "...",
+  // authDomain: "...",
+  // projectId: "...",
+  // storageBucket: "...",
+  // messagingSenderId: "...",
+  // appId: "..."
+};
+
+// ตรวจสอบทั้ง hardcoded config และ localStorage config
+function getActiveFirebaseConfig() {
+  if (Object.keys(firebaseConfig).length > 0 && firebaseConfig.apiKey) {
+    return firebaseConfig;
+  }
+  try {
+    const local = localStorage.getItem("coffee-sop-pos-firebase-config");
+    if (local) return JSON.parse(local);
+  } catch (e) {
+    console.error("Error reading firebase config from localStorage:", e);
+  }
+  return null;
+}
+
+const activeConfig = getActiveFirebaseConfig();
+const FIREBASE_ENABLED = activeConfig !== null && activeConfig.apiKey;
+let db = null;
+const FIRESTORE_DOC = "pos/state";
+
+let firebaseInitError = null;
+
+if (FIREBASE_ENABLED) {
+  try {
+    if (typeof firebase === "undefined") {
+      throw new Error("ไม่สามารถโหลด Firebase SDK ได้ (กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต)");
+    }
+    const app = firebase.initializeApp(activeConfig);
+    db = firebase.firestore();
+  } catch (e) {
+    console.warn("Firebase init failed:", e);
+    firebaseInitError = e.message;
+  }
+}
+
+// ==========================================
+
 const STORE_KEY = "coffee-sop-pos-v4-reference-data";
 const baht = new Intl.NumberFormat("th-TH", { style: "currency", currency: "THB" });
 const thaiDate = new Intl.DateTimeFormat("th-TH", {
@@ -32,21 +83,21 @@ const seed = {
     { id: "ing_Uvb-AZvSsGfpC7OyCq15L", type: "drink", name: "น้ำตาลทรายขาว", unit: "กรัม", packageSize: 1000, packagePrice: 30, costPerUnit: 0.03, stock: 1000, minStock: 10 },
     { id: "ing_VnSA7QkJ0_4LDVFI3yeS7", type: "drink", name: "น้ำแข็ง", unit: "กรัม", packageSize: 5000, packagePrice: 50, costPerUnit: 0.01, stock: 5000, minStock: 10 },
     { id: "ing_aqPThC2_pd-2sLipdx12w", type: "drink", name: "ไซรัปคาราเมล", unit: "มิลลิลิตร", packageSize: 750, packagePrice: 100, costPerUnit: 0.1333, stock: 750, minStock: 10 },
-    { id: "ing_dok_ngiao", type: "food", name: "ดอกงิ้ว", unit: "กรัม", packageSize: 100, packagePrice: 20, costPerUnit: 0.2, stock: -15, minStock: 10 },
+    { id: "ing_dok_ngiao", type: "food", name: "ดอกงิ้ว", unit: "กรัม", packageSize: 100, packagePrice: 20, costPerUnit: 0.2, stock: 100, minStock: 10 },
     { id: "ing_f9FskQSebXqusfXnUsVf9", type: "drink", name: "ครีมตีสด", unit: "มิลลิลิตร", packageSize: 500, packagePrice: 120, costPerUnit: 0.24, stock: 500, minStock: 10 },
-    { id: "ing_kalam_pli", type: "food", name: "กะหล่ำปลี", unit: "กรัม", packageSize: 1000, packagePrice: 40, costPerUnit: 0.04, stock: 0, minStock: 10 },
-    { id: "ing_kratiam_jiao", type: "food", name: "กระเทียมเจียว", unit: "กรัม", packageSize: 100, packagePrice: 25, costPerUnit: 0.25, stock: 0, minStock: 10 },
-    { id: "ing_leuat_moo", type: "food", name: "เลือดหมู", unit: "กรัม", packageSize: 500, packagePrice: 60, costPerUnit: 0.12, stock: -30, minStock: 10 },
-    { id: "ing_makhuea_thet", type: "food", name: "มะเขือเทศ", unit: "ลูก", packageSize: 10, packagePrice: 30, costPerUnit: 3, stock: 0, minStock: 10 },
-    { id: "ing_moo_bod", type: "food", name: "หมูบด", unit: "กรัม", packageSize: 500, packagePrice: 80, costPerUnit: 0.16, stock: 0, minStock: 10 },
-    { id: "ing_nam_phruk_kruang_kaeng", type: "food", name: "น้ำพรึกเครื่องแกง", unit: "มิลลิลิตร", packageSize: 1000, packagePrice: 150, costPerUnit: 0.15, stock: 0, minStock: 10 },
-    { id: "ing_nam_tom_kaeng", type: "food", name: "น้ำต้มแกง", unit: "มิลลิลิตร", packageSize: 1000, packagePrice: 50, costPerUnit: 0.05, stock: 0, minStock: 10 },
-    { id: "ing_phak_chi_ton_hom", type: "food", name: "ผักชีต้นหอม", unit: "กรัม", packageSize: 100, packagePrice: 15, costPerUnit: 0.15, stock: 0, minStock: 10 },
-    { id: "ing_phak_kad_dong", type: "food", name: "ผักกาดดอง", unit: "กรัม", packageSize: 500, packagePrice: 50, costPerUnit: 0.1, stock: 0, minStock: 10 },
-    { id: "ing_phrik_chi_fa_haeng_tod", type: "food", name: "พริกชี้ฟ้าแห้งทอด", unit: "กรัม", packageSize: 50, packagePrice: 30, costPerUnit: 0.6, stock: 0, minStock: 10 },
+    { id: "ing_kalam_pli", type: "food", name: "กะหล่ำปลี", unit: "กรัม", packageSize: 1000, packagePrice: 40, costPerUnit: 0.04, stock: 1000, minStock: 10 },
+    { id: "ing_kratiam_jiao", type: "food", name: "กระเทียมเจียว", unit: "กรัม", packageSize: 100, packagePrice: 25, costPerUnit: 0.25, stock: 100, minStock: 10 },
+    { id: "ing_leuat_moo", type: "food", name: "เลือดหมู", unit: "กรัม", packageSize: 500, packagePrice: 60, costPerUnit: 0.12, stock: 500, minStock: 10 },
+    { id: "ing_makhuea_thet", type: "food", name: "มะเขือเทศ", unit: "ลูก", packageSize: 10, packagePrice: 30, costPerUnit: 3, stock: 10, minStock: 5 },
+    { id: "ing_moo_bod", type: "food", name: "หมูบด", unit: "กรัม", packageSize: 500, packagePrice: 80, costPerUnit: 0.16, stock: 500, minStock: 10 },
+    { id: "ing_nam_phruk_kruang_kaeng", type: "food", name: "น้ำพรึกเครื่องแกง", unit: "มิลลิลิตร", packageSize: 1000, packagePrice: 150, costPerUnit: 0.15, stock: 1000, minStock: 10 },
+    { id: "ing_nam_tom_kaeng", type: "food", name: "น้ำต้มแกง", unit: "มิลลิลิตร", packageSize: 1000, packagePrice: 50, costPerUnit: 0.05, stock: 1000, minStock: 10 },
+    { id: "ing_phak_chi_ton_hom", type: "food", name: "ผักชีต้นหอม", unit: "กรัม", packageSize: 100, packagePrice: 15, costPerUnit: 0.15, stock: 100, minStock: 10 },
+    { id: "ing_phak_kad_dong", type: "food", name: "ผักกาดดอง", unit: "กรัม", packageSize: 500, packagePrice: 50, costPerUnit: 0.1, stock: 500, minStock: 10 },
+    { id: "ing_phrik_chi_fa_haeng_tod", type: "food", name: "พริกชี้ฟ้าแห้งทอด", unit: "กรัม", packageSize: 50, packagePrice: 30, costPerUnit: 0.6, stock: 50, minStock: 10 },
     { id: "ing_phrik_pon_khuan_nam_man", type: "food", name: "พริกป่นคั่วน้ำมัน", unit: "กรัม", packageSize: 100, packagePrice: 40, costPerUnit: 0.4, stock: 100, minStock: 10 },
-    { id: "ing_sen_khanom_jeen", type: "food", name: "เส้นขนมจีน", unit: "กรัม", packageSize: 500, packagePrice: 40, costPerUnit: 0.08, stock: 0, minStock: 10 },
-    { id: "ing_thua_ngok", type: "food", name: "ถั่วงอก", unit: "กรัม", packageSize: 500, packagePrice: 35, costPerUnit: 0.07, stock: 0, minStock: 10 },
+    { id: "ing_sen_khanom_jeen", type: "food", name: "เส้นขนมจีน", unit: "กรัม", packageSize: 500, packagePrice: 40, costPerUnit: 0.08, stock: 500, minStock: 10 },
+    { id: "ing_thua_ngok", type: "food", name: "ถั่วงอก", unit: "กรัม", packageSize: 500, packagePrice: 35, costPerUnit: 0.07, stock: 500, minStock: 10 },
     { id: "ing_tuced4wkmWgCuzNSju3nV", type: "drink", name: "เมล็ดกาแฟอาราบิกา", unit: "กรัม", packageSize: 1000, packagePrice: 300, costPerUnit: 0.3, stock: 1000, minStock: 10 },
   ],
   recipes: [
@@ -59,6 +110,7 @@ const seed = {
     { menuId: "menu_khao_man_gai_special", ingredientId: "ing_dok_ngiao", qty: 10 },
   ],
   ordersByDate: {},
+  expenses: [], // รายจ่ายทั่วไปเพิ่มเติม
 };
 
 let state = loadState();
@@ -71,16 +123,111 @@ let editingPendingOrderId = null;
 
 function loadState() {
   const raw = localStorage.getItem(STORE_KEY);
-  if (!raw) return structuredClone(seed);
+  const clone = (obj) => JSON.parse(JSON.stringify(obj));
+  if (!raw) return clone(seed);
   try {
-    return { ...structuredClone(seed), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return {
+      menus: parsed.menus || clone(seed.menus),
+      ingredients: parsed.ingredients || clone(seed.ingredients),
+      recipes: parsed.recipes || clone(seed.recipes),
+      ordersByDate: parsed.ordersByDate || {},
+      expenses: parsed.expenses || [],
+    };
   } catch {
-    return structuredClone(seed);
+    return clone(seed);
   }
+}
+
+// ---- Firebase helpers ----
+let _syncTimeout = null;
+let _syncStatus = "local";
+
+function setSyncStatus(status) {
+  _syncStatus = status;
+  const el = document.getElementById("syncStatus");
+  if (!el) return;
+  const map = {
+    local:   { text: "💾 บันทึกเฉพาะเครื่อง", cls: "sync-local" },
+    syncing: { text: "⏳ กำลัง sync...",        cls: "sync-syncing" },
+    synced:  { text: "☁️ sync แล้ว",            cls: "sync-synced" },
+    error:   { text: "⚠️ sync ล้มเหลว",         cls: "sync-error" },
+  };
+  const info = map[status] || map.local;
+  el.textContent = info.text;
+  el.className = "sync-badge " + info.cls;
+
+  // Sync status inside settings tab
+  const settingsEl = document.getElementById("settingsSyncStatus");
+  if (settingsEl) {
+    settingsEl.textContent = info.text;
+    settingsEl.className = "sync-badge " + info.cls;
+  }
+}
+
+async function loadStateFromFirebase() {
+  if (!db) return null;
+  const clone = (obj) => JSON.parse(JSON.stringify(obj));
+  try {
+    const snap = await db.collection("pos").doc("state").get();
+    if (snap.exists) {
+      const data = snap.data();
+      return {
+        menus: data.menus || clone(seed.menus),
+        ingredients: data.ingredients || clone(seed.ingredients),
+        recipes: data.recipes || clone(seed.recipes),
+        ordersByDate: data.ordersByDate || {},
+        expenses: data.expenses || [],
+      };
+    }
+  } catch (e) {
+    console.warn("Firebase load error:", e);
+  }
+  return null;
+}
+
+async function saveStateToFirebase() {
+  if (!db) return;
+  setSyncStatus("syncing");
+  try {
+    await db.collection("pos").doc("state").set(JSON.parse(JSON.stringify(state)));
+    setSyncStatus("synced");
+  } catch (e) {
+    console.warn("Firebase save error:", e);
+    setSyncStatus("error");
+  }
+}
+
+function scheduleSave() {
+  clearTimeout(_syncTimeout);
+  _syncTimeout = setTimeout(saveStateToFirebase, 800);
+}
+
+function subscribeFirebase() {
+  if (!db) return;
+  db.collection("pos").doc("state").onSnapshot((snap) => {
+    if (!snap.exists) return;
+    const clone = (obj) => JSON.parse(JSON.stringify(obj));
+    const remote = snap.data();
+    const remoteStr = JSON.stringify(remote);
+    if (remoteStr !== JSON.stringify(state)) {
+      state = {
+        menus: remote.menus || clone(seed.menus),
+        ingredients: remote.ingredients || clone(seed.ingredients),
+        recipes: remote.recipes || clone(seed.recipes),
+        ordersByDate: remote.ordersByDate || {},
+        expenses: remote.expenses || [],
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      render();
+    }
+    setSyncStatus("synced");
+  }, () => setSyncStatus("error"));
 }
 
 function saveState() {
   localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  if (db) scheduleSave();
 }
 
 function dailyOrders(date = selectedDate) {
@@ -133,6 +280,11 @@ function ordersForPeriod(granularity = "day", anchor = selectedDate) {
   return allPaidOrders().filter((order) => dateKey(order.date || order.createdAt.slice(0, 10), granularity) === key);
 }
 
+function expensesForPeriod(granularity = "day", anchor = selectedDate) {
+  const key = dateKey(anchor, granularity);
+  return (state.expenses || []).filter((exp) => dateKey(exp.date, granularity) === key);
+}
+
 function summarizeOrders(orders) {
   const sales = orders.reduce((sum, order) => sum + orderTotal(order), 0);
   const cost = orders.reduce((sum, order) => sum + orderCost(order), 0);
@@ -177,19 +329,38 @@ function render() {
   renderSummary();
   renderTabs();
   renderActivePanel();
+  wrapDataTables();
+}
+
+// Wrap all data tables with a scroll wrapper for mobile horizontal scrolling
+function wrapDataTables() {
+  document.querySelectorAll('.data-table').forEach(table => {
+    if (table.parentElement.classList.contains('table-scroll-wrapper')) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-scroll-wrapper';
+    table.parentNode.insertBefore(wrapper, table);
+    wrapper.appendChild(table);
+  });
 }
 
 function renderSummary() {
   const paid = completedOrders();
   const sales = paid.reduce((sum, order) => sum + orderTotal(order), 0);
   const cost = paid.reduce((sum, order) => sum + orderCost(order), 0);
+  
+  // คำนวณค่าใช้จ่ายของวันที่เลือก
+  const dailyExpenses = (state.expenses || [])
+    .filter((exp) => exp.date === selectedDate)
+    .reduce((sum, exp) => sum + number(exp.amount), 0);
+  
   const stockValue = state.ingredients.reduce((sum, item) => sum + item.stock * item.costPerUnit, 0);
   const lowStock = state.ingredients.filter((item) => number(item.stock) <= number(item.minStock)).length;
   const pending = dailyOrders().filter((order) => order.status === "pending").length;
+  
   document.getElementById("summaryCards").innerHTML = [
-    ["ยอดขาย", money(sales)],
-    ["ออเดอร์ชำระแล้ว", paid.length.toLocaleString("th-TH")],
-    ["ต้นทุนตาม SOP", money(cost)],
+    ["ยอดขายวันนี้", money(sales)],
+    ["ต้นทุนขาย (SOP)", money(cost)],
+    ["ค่าใช้จ่ายวันนี้", money(dailyExpenses), "expenses"],
     ["บิลรอชำระ", pending.toLocaleString("th-TH"), "pending"],
     ["มูลค่าสต็อก / ใกล้หมด", `${money(stockValue)} / ${lowStock}`],
   ]
@@ -209,8 +380,10 @@ function renderActivePanel() {
     drinks: () => renderMenuManager("drink"),
     ingredients: renderIngredients,
     pending: renderPending,
+    expenses: renderExpenses,
     reports: renderReports,
     sop: renderSOP,
+    settings: renderSettings,
   };
   renderers[activeTab]();
 }
@@ -352,25 +525,36 @@ function renderIngredients() {
   document.getElementById("tab-ingredients").innerHTML = `
     <section class="section">
       <div class="section-header">
-        <div><h2>วัตถุดิบ</h2><p class="muted">แก้ไขต้นทุน หน่วย และจำนวนคงเหลือของอาหาร/เครื่องดื่ม</p></div>
+        <div><h2>คลังวัตถุดิบ</h2><p class="muted">แก้ไขต้นทุน หน่วย จำนวนคงเหลือ และซื้อของเข้าคลังได้ทันที</p></div>
         <button class="primary-btn" data-ingredient-add type="button">+ เพิ่มวัตถุดิบ</button>
       </div>
       <table class="data-table">
-        <thead><tr><th>วัตถุดิบ</th><th>ประเภท</th><th>ต้นทุนต่อหน่วย</th><th>สต็อก</th><th>ขั้นต่ำ</th><th>จัดการ</th></tr></thead>
+        <thead><tr><th>วัตถุดิบ</th><th>ประเภท</th><th>ต้นทุนต่อหน่วย</th><th>สต็อกคงเหลือ</th><th>ขั้นต่ำเตือน</th><th style="text-align: right;">จัดการ</th></tr></thead>
         <tbody>
-          ${state.ingredients.map((item) => `
-            <tr>
-              <td><strong>${item.name}</strong><p class="muted">หน่วย: ${item.unit}</p></td>
-              <td>${item.type === "food" ? "อาหาร" : "เครื่องดื่ม"}</td>
-              <td>${money(item.costPerUnit)}</td>
-              <td>${number(item.stock).toLocaleString("th-TH")} ${item.unit}</td>
-              <td>${number(item.minStock).toLocaleString("th-TH")} ${item.unit}</td>
-              <td>
-                <button class="warn-btn" data-ingredient-edit="${item.id}" type="button">แก้ไข</button>
-                <button class="danger-btn" data-ingredient-delete="${item.id}" type="button">ลบ</button>
-              </td>
-            </tr>
-          `).join("")}
+          ${state.ingredients.map((item) => {
+            const low = number(item.stock) <= number(item.minStock);
+            return `
+              <tr>
+                <td><strong>${item.name}</strong><p class="muted">หน่วย: ${item.unit}</p></td>
+                <td>${item.type === "food" ? "อาหาร" : "เครื่องดื่ม"}</td>
+                <td>${money(item.costPerUnit)}</td>
+                <td>
+                  <strong style="color: ${low ? "var(--danger)" : "var(--text)"};">
+                    ${number(item.stock).toLocaleString("th-TH")}
+                  </strong> ${item.unit}
+                  ${low ? `<span class="stock-status danger" style="margin-left: 6px;">ใกล้หมด</span>` : ""}
+                </td>
+                <td>${number(item.minStock).toLocaleString("th-TH")} ${item.unit}</td>
+                <td>
+                  <div class="toolbar" style="justify-content: flex-end;">
+                    <button class="primary-btn" data-ingredient-restock="${item.id}" type="button" style="padding: 0 10px; min-height: 32px; font-size: 13px;">➕ เติมสต็อก</button>
+                    <button class="warn-btn" data-ingredient-edit="${item.id}" type="button" style="padding: 0 10px; min-height: 32px; font-size: 13px;">แก้ไข</button>
+                    <button class="danger-btn" data-ingredient-delete="${item.id}" type="button" style="padding: 0 10px; min-height: 32px; font-size: 13px;">ลบ</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("") || `<tr><td colspan="6"><div class="empty">ยังไม่มีข้อมูลวัตถุดิบ</div></td></tr>`}
         </tbody>
       </table>
     </section>
@@ -405,22 +589,115 @@ function renderPendingOrder(order) {
           <span class="pill">รอชำระ</span>
           <span>#${order.id.slice(-5)}</span>
         </div>
-        <h3>${order.tableName || "ไม่ระบุโต๊ะ/ลูกค้า"}</h3>
+        <h3 style="margin-top: 6px;">${order.tableName || "ไม่ระบุโต๊ะ/ลูกค้า"}</h3>
         <p class="muted">${order.orderType}</p>
         <ul class="compact-list">
           ${order.items.map((item) => `<li><span>${item.name} x${item.qty}</span><strong>${money(item.price * item.qty)}</strong></li>`).join("")}
         </ul>
-        <p class="order-total"><strong>${money(orderTotal(order))}</strong><span>ต้นทุน ${money(orderCost(order))}</span></p>
+        <p class="order-total" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);">
+          <strong>${money(orderTotal(order))}</strong>
+          <span>ต้นทุน SOP: ${money(orderCost(order))}</span>
+        </p>
       </div>
-      <div class="toolbar">
-        <button class="blue-btn" data-order-add-more="${order.id}" type="button">+ สั่งเพิ่ม</button>
-        <button class="primary-btn" data-order-pay="${order.id}" type="button">ชำระเงิน</button>
-        <button class="danger-btn" data-order-cancel="${order.id}" type="button">ยกเลิก</button>
+      <div class="toolbar" style="margin-top: 16px;">
+        <button class="blue-btn" data-order-add-more="${order.id}" type="button" style="flex: 1;">+ สั่งเพิ่ม</button>
+        <button class="primary-btn" data-order-pay="${order.id}" type="button" style="flex: 1;">ชำระเงิน</button>
+        <button class="danger-btn" data-order-cancel="${order.id}" type="button" aria-label="ยกเลิก">🗑️</button>
       </div>
     </article>
   `;
 }
 
+// ---- EXPENSES PANEL RENDERING ----
+function renderExpenses() {
+  const currentExpenses = (state.expenses || []).filter((exp) => exp.date === selectedDate);
+  const total = currentExpenses.reduce((sum, exp) => sum + number(exp.amount), 0);
+  document.getElementById("tab-expenses").innerHTML = `
+    <div class="expense-layout">
+      <section class="section">
+        <div class="section-header">
+          <div><h2>บันทึกรายจ่ายร้าน</h2><p class="muted">กรอกรายการค่าใช้จ่ายเพื่อนำไปคำนวณกำไรสุทธิ</p></div>
+          <div class="pending-total"><span>รายจ่ายรวมวันนี้</span><strong>${money(total)}</strong></div>
+        </div>
+        <form id="addExpenseForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="expCategory">หมวดหมู่รายจ่าย</label>
+              <select id="expCategory" name="category" required>
+                <option>วัตถุดิบ</option>
+                <option>สาธารณูปโภค (น้ำ/ไฟ/เน็ต)</option>
+                <option>ค่าแรง/ค่าจ้าง</option>
+                <option>อุปกรณ์ร้าน</option>
+                <option>ค่าเช่าที่</option>
+                <option>ค่าการตลาด</option>
+                <option>อื่นๆ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="expAmount">จำนวนเงินจ่ายจริง (บาท)</label>
+              <input type="number" id="expAmount" name="amount" step="0.01" min="0.01" placeholder="เช่น 350.00" required />
+            </div>
+            <div class="field full">
+              <label for="expDesc">รายละเอียด/บันทึกช่วยจำ</label>
+              <input type="text" id="expDesc" name="description" placeholder="เช่น ซื้อพลาสติกห่อ, สั่งเมล็ดกาแฟเพิ่ม" required />
+            </div>
+            <div class="field">
+              <label for="expPayment">วิธีจ่ายเงิน</label>
+              <select id="expPayment" name="paymentMethod">
+                <option>เงินสด</option>
+                <option>โอนเงิน</option>
+                <option>บัตรเครดิต</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content: flex-end; display: flex; flex-direction: row; align-items: flex-end; height: 100%;">
+              <button class="primary-btn" type="submit" style="width: 100%; height: 44px;">➕ บันทึกรายจ่าย</button>
+            </div>
+          </div>
+        </form>
+      </section>
+      <section class="section">
+        <div class="section-header">
+          <h2>ประวัติรายจ่ายวันนี้</h2>
+        </div>
+        <div class="order-list">
+          ${currentExpenses.map((exp) => `
+            <div class="table-row">
+              <div>
+                <strong>${exp.description}</strong>
+                <p class="muted">หมวด: ${exp.category} · วิธีการจ่าย: ${exp.paymentMethod}</p>
+              </div>
+              <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+                <strong style="color: var(--danger); font-size: 18px;">-${money(exp.amount)}</strong>
+                <button class="danger-btn" data-expense-delete="${exp.id}" type="button" style="padding: 2px 8px; min-height: 28px; font-size: 12px;">ลบ</button>
+              </div>
+            </div>
+          `).join("") || `<div class="empty">ยังไม่มีข้อมูลรายจ่ายของวันนี้</div>`}
+        </div>
+      </section>
+    </div>
+  `;
+
+  // ผูกการทำงาน Event บันทึกฟอร์ม
+  document.getElementById("addExpenseForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const values = Object.fromEntries(new FormData(e.target).entries());
+    const newExp = {
+      id: "exp_" + uid(),
+      date: selectedDate,
+      category: values.category,
+      amount: number(values.amount),
+      description: values.description,
+      paymentMethod: values.paymentMethod,
+      createdAt: new Date().toISOString(),
+    };
+    if (!state.expenses) state.expenses = [];
+    state.expenses.push(newExp);
+    saveState();
+    render();
+  });
+}
+
+// ---- REPORTS PANEL RENDERING ----
 function renderReports() {
   const views = [
     ["daily", "ยอดขายรายวัน"],
@@ -428,24 +705,24 @@ function renderReports() {
     ["yearly", "รายปี"],
     ["drinks", "ยอดขายเครื่องดื่ม"],
     ["abc", "ABC Analysis"],
-    ["comparison", "Comparison"],
-    ["gross", "กำไรขั้นต้น"],
+    ["comparison", "เปรียบเทียบ"],
+    ["gross", "สรุปกำไรขั้นต้น"],
     ["stock", "วัตถุดิบคงเหลือ"],
   ];
   const content = {
-    daily: renderSalesReport("day"),
-    monthly: renderSalesReport("month"),
-    yearly: renderSalesReport("year"),
-    drinks: renderDrinkReport(),
-    abc: renderABCReport(),
-    comparison: renderComparisonReport(),
-    gross: renderGrossProfitReport(),
-    stock: renderStockReport(),
-  }[reportView];
+    daily: () => renderSalesReport("day"),
+    monthly: () => renderSalesReport("month"),
+    yearly: () => renderSalesReport("year"),
+    drinks: renderDrinkReport,
+    abc: renderABCReport,
+    comparison: renderComparisonReport,
+    gross: renderGrossProfitReport,
+    stock: renderStockReport,
+  }[reportView]();
   document.getElementById("tab-reports").innerHTML = `
     <section class="section">
       <div class="section-header">
-        <div><h2>รายงานวิเคราะห์ร้าน</h2><p class="muted">เลือกมุมมองรายงานจากยอดขาย ต้นทุน กำไร และวัตถุดิบ</p></div>
+        <div><h2>รายงานวิเคราะห์ร้านค้า</h2><p class="muted">เลือกดูผลประกอบการจากยอดขาย รายจ่าย และสต็อกวัตถุดิบ</p></div>
       </div>
       <div class="subtabs report-tabs">
         ${views.map(([id, label]) => `<button class="subtab ${reportView === id ? "active" : ""}" data-report-view="${id}" type="button">${label}</button>`).join("")}
@@ -458,10 +735,16 @@ function renderReports() {
 function renderSalesReport(granularity) {
   const orders = ordersForPeriod(granularity);
   const summary = summarizeOrders(orders);
+  
+  // ดึงค่าใช้จ่ายในช่วงเวลาเดียวกัน
+  const exps = expensesForPeriod(granularity);
+  const otherExpenses = exps.reduce((sum, exp) => sum + number(exp.amount), 0);
+  const netProfit = summary.grossProfit - otherExpenses;
+
   const rows = menuSalesRows(orders);
   const label = granularity === "day" ? "วันที่เลือก" : granularity === "month" ? "เดือนที่เลือก" : "ปีที่เลือก";
   return `
-    ${renderReportCards(summary)}
+    ${renderReportCards(summary, otherExpenses, netProfit)}
     <h3 class="report-title">ยอดขายตามเมนูใน${label}</h3>
     ${renderMenuSalesTable(rows)}
   `;
@@ -473,7 +756,7 @@ function renderDrinkReport() {
   const rows = menuSalesRows(drinkOrders);
   return `
     ${renderReportCards(summarizeOrders(drinkOrders))}
-    <h3 class="report-title">ยอดขายรายเครื่องดื่ม</h3>
+    <h3 class="report-title">ยอดขายรายเครื่องดื่มวันนี้</h3>
     ${renderMenuSalesTable(rows)}
   `;
 }
@@ -481,9 +764,9 @@ function renderDrinkReport() {
 function renderABCReport() {
   const rows = abcRows(ordersForPeriod("month"));
   return `
-    <div class="report-note">ABC Analysis ใช้ยอดขายเดือนที่เลือก: A = เมนูที่สร้างยอดขายสะสม 80% แรก, B = 80-95%, C = ที่เหลือ</div>
+    <div class="report-note">ABC Analysis ใช้ยอดขายเดือนที่เลือกในการแบ่งกลุ่ม: กลุ่ม A = เมนูสร้างยอดขายหลักสะสม 80% แรก, กลุ่ม B = 80-95%, กลุ่ม C = ยอดขายต่ำที่เหลือ</div>
     <table class="data-table">
-      <thead><tr><th>Class</th><th>เมนู</th><th>จำนวน</th><th>ยอดขาย</th><th>สะสม</th></tr></thead>
+      <thead><tr><th>Class</th><th>เมนู</th><th>จำนวนที่ขาย</th><th>ยอดขายรวม</th><th>เปอร์เซ็นต์สะสม</th></tr></thead>
       <tbody>${rows.map((row) => `
         <tr>
           <td><span class="abc abc-${row.abc.toLowerCase()}">${row.abc}</span></td>
@@ -492,29 +775,37 @@ function renderABCReport() {
           <td>${money(row.sales)}</td>
           <td>${row.cumulativePct.toFixed(1)}%</td>
         </tr>
-      `).join("") || `<tr><td colspan="5"><div class="empty">ยังไม่มีข้อมูลสำหรับ ABC Analysis</div></td></tr>`}</tbody>
+      `).join("") || `<tr><td colspan="5"><div class="empty">ยังไม่มีข้อมูลขายสำหรับเดือนนี้</div></td></tr>`}</tbody>
     </table>
   `;
 }
 
 function renderComparisonReport() {
   const current = summarizeOrders(ordersForPeriod("day"));
+  const currentExp = expensesForPeriod("day").reduce((sum, e) => sum + number(e.amount), 0);
+  const currentNet = current.grossProfit - currentExp;
+
   const previous = summarizeOrders(ordersForPeriod("day", previousPeriodDate("day")));
+  const previousExp = expensesForPeriod("day", previousPeriodDate("day")).reduce((sum, e) => sum + number(e.amount), 0);
+  const previousNet = previous.grossProfit - previousExp;
+
   const diff = current.sales - previous.sales;
   const pct = previous.sales ? (diff / previous.sales) * 100 : 0;
   return `
     <div class="report-grid">
-      <article class="report-card"><span>ยอดขายวันที่เลือก</span><strong>${money(current.sales)}</strong></article>
-      <article class="report-card"><span>ยอดขายวันก่อนหน้า</span><strong>${money(previous.sales)}</strong></article>
-      <article class="report-card"><span>เปลี่ยนแปลง</span><strong>${money(diff)}</strong><small>${pct.toFixed(1)}%</small></article>
+      <article class="report-card"><span>กำไรสุทธิวันนี้</span><strong style="color: ${currentNet >= 0 ? "var(--accent)" : "var(--danger)"};">${money(currentNet)}</strong></article>
+      <article class="report-card"><span>กำไรสุทธิวันก่อน</span><strong>${money(previousNet)}</strong></article>
+      <article class="report-card"><span>การเปลี่ยนแปลงยอดขาย</span><strong style="color: ${diff >= 0 ? "var(--accent)" : "var(--danger)"};">${money(diff)}</strong><small style="background: ${diff >= 0 ? "var(--accent-light)" : "var(--danger-light)"}; color: ${diff >= 0 ? "var(--accent)" : "var(--danger)"};">${pct.toFixed(1)}%</small></article>
     </div>
     <table class="data-table">
-      <thead><tr><th>ตัวชี้วัด</th><th>วันที่เลือก</th><th>วันก่อนหน้า</th><th>ส่วนต่าง</th></tr></thead>
+      <thead><tr><th>ตัวชี้วัดสำคัญ</th><th>วันที่เลือก</th><th>วันก่อนหน้า</th><th>ส่วนต่าง</th></tr></thead>
       <tbody>
-        ${comparisonRow("จำนวนออเดอร์", current.orderCount, previous.orderCount, false)}
-        ${comparisonRow("จำนวนสินค้า", current.itemCount, previous.itemCount, false)}
-        ${comparisonRow("ยอดขาย", current.sales, previous.sales, true)}
-        ${comparisonRow("กำไรขั้นต้น", current.grossProfit, previous.grossProfit, true)}
+        ${comparisonRow("จำนวนบิลที่จ่าย", current.orderCount, previous.orderCount, false)}
+        ${comparisonRow("จำนวนแก้ว/จาน", current.itemCount, previous.itemCount, false)}
+        ${comparisonRow("ยอดขายรวม", current.sales, previous.sales, true)}
+        ${comparisonRow("ต้นทุนวัตถุดิบ (SOP)", current.cost, previous.cost, true)}
+        ${comparisonRow("รายจ่ายอื่นๆ", currentExp, previousExp, true)}
+        ${comparisonRow("กำไรสุทธิ (Net Profit)", currentNet, previousNet, true)}
       </tbody>
     </table>
   `;
@@ -523,12 +814,16 @@ function renderComparisonReport() {
 function renderGrossProfitReport() {
   const orders = ordersForPeriod("month");
   const summary = summarizeOrders(orders);
-  const margin = summary.sales ? (summary.grossProfit / summary.sales) * 100 : 0;
+  const exps = expensesForPeriod("month");
+  const otherExpenses = exps.reduce((sum, exp) => sum + number(exp.amount), 0);
+  const netProfit = summary.grossProfit - otherExpenses;
+  const margin = summary.sales ? (netProfit / summary.sales) * 100 : 0;
   return `
     <div class="report-grid">
       <article class="report-card"><span>ยอดขายเดือนนี้</span><strong>${money(summary.sales)}</strong></article>
-      <article class="report-card"><span>ต้นทุน SOP</span><strong>${money(summary.cost)}</strong></article>
-      <article class="report-card"><span>กำไรขั้นต้น</span><strong>${money(summary.grossProfit)}</strong><small>Margin ${margin.toFixed(1)}%</small></article>
+      <article class="report-card"><span>ต้นทุนวัตถุดิบ (SOP)</span><strong>${money(summary.cost)}</strong></article>
+      <article class="report-card"><span>รายจ่ายอื่นๆ ในร้าน</span><strong>${money(otherExpenses)}</strong></article>
+      <article class="report-card"><span>กำไรสุทธิ (Net Profit)</span><strong style="color: ${netProfit >= 0 ? "var(--accent)" : "var(--danger)"};">${money(netProfit)}</strong><small>Margin ${margin.toFixed(1)}%</small></article>
     </div>
     ${renderMenuSalesTable(menuSalesRows(orders))}
   `;
@@ -538,14 +833,15 @@ function renderStockReport() {
   const rows = [...state.ingredients].sort((a, b) => (a.stock - a.minStock) - (b.stock - b.minStock));
   return `
     <table class="data-table">
-      <thead><tr><th>สถานะ</th><th>วัตถุดิบ</th><th>ประเภท</th><th>คงเหลือ</th><th>ขั้นต่ำ</th><th>มูลค่า</th></tr></thead>
+      <thead><tr><th>สถานะ</th><th>วัตถุดิบ</th><th>ประเภท</th><th>คงเหลือจริง</th><th>เกณฑ์เตือน</th><th>มูลค่าสต็อก</th></tr></thead>
       <tbody>${rows.map((item) => {
-        const status = number(item.stock) <= number(item.minStock) ? "ต้องเติม" : "ปกติ";
+        const isLow = number(item.stock) <= number(item.minStock);
+        const status = isLow ? "ต้องเติมด่วน" : "ปกติ";
         return `<tr>
-          <td><span class="stock-status ${status === "ต้องเติม" ? "danger" : ""}">${status}</span></td>
+          <td><span class="stock-status ${isLow ? "danger" : ""}">${status}</span></td>
           <td><strong>${item.name}</strong><p class="muted">${money(item.costPerUnit)} / ${item.unit}</p></td>
           <td>${item.type === "food" ? "อาหาร" : "เครื่องดื่ม"}</td>
-          <td>${number(item.stock).toLocaleString("th-TH")} ${item.unit}</td>
+          <td><strong style="color: ${isLow ? "var(--danger)" : "var(--text)"}">${number(item.stock).toLocaleString("th-TH")}</strong> ${item.unit}</td>
           <td>${number(item.minStock).toLocaleString("th-TH")} ${item.unit}</td>
           <td>${money(number(item.stock) * number(item.costPerUnit))}</td>
         </tr>`;
@@ -554,12 +850,14 @@ function renderStockReport() {
   `;
 }
 
-function renderReportCards(summary) {
+function renderReportCards(summary, otherExpenses = 0, netProfit = null) {
+  const net = netProfit !== null ? netProfit : (summary.grossProfit - otherExpenses);
   return `
     <div class="report-grid">
       <article class="report-card"><span>ยอดขายรวม</span><strong>${money(summary.sales)}</strong></article>
-      <article class="report-card"><span>ต้นทุนรวม</span><strong>${money(summary.cost)}</strong></article>
-      <article class="report-card"><span>กำไรขั้นต้น</span><strong>${money(summary.grossProfit)}</strong></article>
+      <article class="report-card"><span>ต้นทุนวัตถุดิบ (SOP)</span><strong>${money(summary.cost)}</strong></article>
+      <article class="report-card"><span>รายจ่ายอื่นๆ</span><strong style="color: var(--danger);">${money(otherExpenses)}</strong></article>
+      <article class="report-card"><span>กำไรสุทธิ</span><strong style="color: ${net >= 0 ? "var(--accent)" : "var(--danger)"};">${money(net)}</strong></article>
     </div>
   `;
 }
@@ -567,7 +865,7 @@ function renderReportCards(summary) {
 function renderMenuSalesTable(rows) {
   return `
     <table class="data-table">
-      <thead><tr><th>เมนู</th><th>จำนวน</th><th>ยอดขาย</th><th>ต้นทุน</th><th>กำไร</th></tr></thead>
+      <thead><tr><th>เมนู</th><th>จำนวนที่ขาย</th><th>ยอดขาย</th><th>ต้นทุนวัตถุดิบ</th><th>กำไรขั้นต้น</th></tr></thead>
       <tbody>${rows.map((row) => `
         <tr>
           <td><strong>${row.name}</strong></td>
@@ -576,7 +874,7 @@ function renderMenuSalesTable(rows) {
           <td>${money(row.cost)}</td>
           <td>${money(row.sales - row.cost)}</td>
         </tr>
-      `).join("") || `<tr><td colspan="5"><div class="empty">ยังไม่มีออเดอร์ที่ชำระแล้ว</div></td></tr>`}</tbody>
+      `).join("") || `<tr><td colspan="5"><div class="empty">ยังไม่มีการจ่ายออเดอร์ในช่วงเวลานี้</div></td></tr>`}</tbody>
     </table>
   `;
 }
@@ -584,18 +882,29 @@ function renderMenuSalesTable(rows) {
 function comparisonRow(label, current, previous, isMoney) {
   const diff = current - previous;
   const format = (value) => isMoney ? money(value) : value.toLocaleString("th-TH");
-  return `<tr><td><strong>${label}</strong></td><td>${format(current)}</td><td>${format(previous)}</td><td>${format(diff)}</td></tr>`;
+  
+  let color = "var(--text)";
+  let prefix = "";
+  if (diff > 0) {
+    color = "var(--accent)";
+    prefix = "+";
+  } else if (diff < 0) {
+    color = "var(--danger)";
+  }
+  
+  return `<tr><td><strong>${label}</strong></td><td>${format(current)}</td><td>${format(previous)}</td><td style="color: ${color}; font-weight: 600;">${prefix}${format(diff)}</td></tr>`;
 }
 
+// ---- SOP RECIPES PANEL RENDERING ----
 function renderSOP() {
   document.getElementById("tab-sop").innerHTML = `
     <section class="section">
       <div class="section-header">
-        <div><h2>SOP สูตรและต้นทุน</h2><p class="muted">กำหนดวัตถุดิบที่ใช้ต่อเมนูเพื่อคำนวณต้นทุนอัตโนมัติ</p></div>
+        <div><h2>SOP สูตรและควบคุมต้นทุน</h2><p class="muted">ผูกส่วนผสมและสัดส่วนที่ใช้ เพื่อให้ระบบตัดยอดสต็อกและคำนวณต้นทุนทันทีเมื่อขาย</p></div>
         <button class="primary-btn" data-recipe-add type="button">+ เพิ่มสูตร</button>
       </div>
       <table class="data-table">
-        <thead><tr><th>เมนู</th><th>วัตถุดิบ</th><th>ปริมาณ</th><th>ต้นทุนบรรทัด</th><th>จัดการ</th></tr></thead>
+        <thead><tr><th>เมนูอาหาร/เครื่องดื่ม</th><th>ส่วนผสม/วัตถุดิบ</th><th>ปริมาณที่ใช้</th><th>มูลค่าต้นทุน</th><th>จัดการ</th></tr></thead>
         <tbody>
           ${state.recipes.map((row, index) => {
             const ingredient = ingredientById(row.ingredientId);
@@ -611,11 +920,122 @@ function renderSOP() {
                 </td>
               </tr>
             `;
-          }).join("") || `<tr><td colspan="5"><div class="empty">ยังไม่มีสูตร</div></td></tr>`}
+          }).join("") || `<tr><td colspan="5"><div class="empty">ยังไม่มีสูตร SOP ในระบบ</div></td></tr>`}
         </tbody>
       </table>
     </section>
   `;
+}
+
+// ---- SETTINGS PANEL RENDERING ----
+function renderSettings() {
+  const localConfigStr = localStorage.getItem("coffee-sop-pos-firebase-config") || "";
+  document.getElementById("tab-settings").innerHTML = `
+    <div class="settings-panel">
+      <section class="section settings-group">
+        <div class="section-header">
+          <h2>เชื่อมต่อระบบออนไลน์ Firebase Database</h2>
+        </div>
+        <p class="muted" style="margin-bottom: 16px;">
+          นำค่า Firebase Config (รูปแบบ JSON จาก Firebase Console Settings) มากรอกที่นี่ เพื่อเก็บข้อมูลลงคลาวด์และใช้งานร่วมกันได้หลายเครื่องแบบ Real-Time
+        </p>
+        
+        <div class="field">
+          <label for="firebaseConfigTextarea">Firebase Configuration Code (JSON)</label>
+          <textarea id="firebaseConfigTextarea" class="code-editor" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+        </div>
+        
+        <div class="toolbar" style="margin-top: 12px;">
+          <button class="primary-btn" id="saveFirebaseConfig" type="button">💾 บันทึกและรีสตาร์ท</button>
+          <button class="danger-btn" id="clearFirebaseConfig" type="button">🗑️ ล้างการเชื่อมต่อ</button>
+        </div>
+      <section class="section settings-group">
+        <div class="section-header">
+          <h2>ข้อมูลเซิร์ฟเวอร์คลาวด์ปัจจุบัน</h2>
+        </div>
+        <table class="data-table">
+          <tbody>
+            <tr>
+              <td><strong>โหมดการเก็บข้อมูล</strong></td>
+              <td><span class="sync-badge" id="settingsSyncStatusBadge">กำลังตรวจสอบ...</span></td>
+            </tr>
+            <tr>
+              <td><strong>Project ID</strong></td>
+              <td id="settingsProjectIdValue">${FIREBASE_ENABLED ? activeConfig.projectId : "- (เฉพาะเครื่อง)"}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  `;
+
+  // บรรจุ config
+  const textEl = document.getElementById("firebaseConfigTextarea");
+  if (textEl && localConfigStr) {
+    try {
+      textEl.value = JSON.stringify(JSON.parse(localConfigStr), null, 2);
+    } catch {
+      textEl.value = localConfigStr;
+    }
+  }
+
+  // แสดงผล Sync badge
+  const settingsBadge = document.getElementById("settingsSyncStatusBadge");
+  const projectValueEl = document.getElementById("settingsProjectIdValue");
+  
+  if (settingsBadge) {
+    if (FIREBASE_ENABLED && db) {
+      settingsBadge.textContent = "☁️ เชื่อมต่อคลาวด์แล้ว";
+      settingsBadge.className = "sync-badge sync-synced";
+    } else if (FIREBASE_ENABLED && firebaseInitError) {
+      settingsBadge.textContent = "⚠️ เชื่อมต่อล้มเหลว: " + firebaseInitError;
+      settingsBadge.className = "sync-badge sync-error";
+    } else {
+      settingsBadge.textContent = "💾 บันทึกเฉพาะเครื่อง";
+      settingsBadge.className = "sync-badge sync-local";
+    }
+  }
+
+  if (projectValueEl) {
+    projectValueEl.textContent = FIREBASE_ENABLED ? activeConfig.projectId : "- (เฉพาะเครื่อง)";
+  }
+
+  // เซฟ event
+  document.getElementById("saveFirebaseConfig").addEventListener("click", () => {
+    const val = document.getElementById("firebaseConfigTextarea").value.trim();
+    if (!val) {
+      alert("กรุณากรอก config ในรูปแบบ JSON โครงสร้างปีกกา { ... }");
+      return;
+    }
+    try {
+      const parsed = JSON.parse(val);
+      if (!parsed.apiKey || !parsed.projectId) {
+        alert("โครงสร้าง JSON ข้อมูลไม่ครบถ้วน (ต้องการ apiKey และ projectId เป็นอย่างน้อย)");
+        return;
+      }
+      localStorage.setItem("coffee-sop-pos-firebase-config", JSON.stringify(parsed));
+      alert("บันทึกการตั้งค่าระบบคลาวด์แล้ว กำลังรีบูทหน้าแอปใหม่เพื่อเชื่อมต่อ...");
+      location.reload();
+    } catch (e) {
+      alert("JSON ไม่ถูกต้อง กรุณาตรวจสอบวงเล็บปีกกาและเครื่องหมายอัญประกาศ: " + e.message);
+    }
+  });
+
+  // เคลียร์ event
+  document.getElementById("clearFirebaseConfig").addEventListener("click", () => {
+    if (confirm("ล้างการตั้งค่า Firebase? ระบบจะบันทึกข้อมูลเฉพาะเบราว์เซอร์เครื่องนี้เท่านั้น")) {
+      localStorage.removeItem("coffee-sop-pos-firebase-config");
+      alert("ลบสำเร็จ กำลังรีบูทหน้าแอปใหม่...");
+      location.reload();
+    }
+  });
 }
 
 function addToCart(menuId) {
@@ -642,7 +1062,7 @@ function createOrder(status) {
   order.orderType = document.getElementById("orderType")?.value || order.orderType;
   order.tableName = document.getElementById("tableName")?.value || order.tableName;
   order.paymentMethod = status === "paid" ? paymentMethod || "เงินสด" : "";
-  order.items = structuredClone(cart);
+  order.items = JSON.parse(JSON.stringify(cart));
   if (!existingOrder) dailyOrders().push(order);
   if (status === "paid") consumeStock(order);
   cart = [];
@@ -689,9 +1109,9 @@ function openIngredientModal(item = null) {
     field("unit", "หน่วย", item?.unit || "", "text"),
     field("packageSize", "ขนาดแพ็ก", item?.packageSize || 0, "number"),
     field("packagePrice", "ราคาแพ็ก", item?.packagePrice || 0, "number"),
-    field("costPerUnit", "ต้นทุนต่อหน่วย", item?.costPerUnit || 0, "number"),
-    field("stock", "จำนวนคงเหลือ", item?.stock || 0, "number"),
-    field("minStock", "ขั้นต่ำแจ้งเตือน", item?.minStock || 0, "number"),
+    field("costPerUnit", "ต้นทุนต่อหน่วย (อ้างอิง)", item?.costPerUnit || 0, "number"),
+    field("stock", "จำนวนสต็อกเริ่มต้น", item?.stock || 0, "number"),
+    field("minStock", "เกณฑ์แจ้งเตือนขั้นต่ำ", item?.minStock || 0, "number"),
   ], (values) => {
     const next = {
       name: values.name,
@@ -708,6 +1128,79 @@ function openIngredientModal(item = null) {
     saveState();
     render();
   });
+
+  // คำนวณราคาเฉลี่ยต่อหน่วยแบบ Real-time เมื่อกรอกฟิลด์ ขนาดแพ็ก และ ราคาแพ็ก
+  const sizeInput = document.getElementById("packageSize");
+  const priceInput = document.getElementById("packagePrice");
+  const costInput = document.getElementById("costPerUnit");
+  if (sizeInput && priceInput && costInput) {
+    const calcCost = () => {
+      const size = number(sizeInput.value);
+      const price = number(priceInput.value);
+      if (size > 0) {
+        costInput.value = (price / size).toFixed(4);
+      }
+    };
+    sizeInput.addEventListener("input", calcCost);
+    priceInput.addEventListener("input", calcCost);
+  }
+}
+
+// โมดอลเติมสต็อกวัตถุดิบ (Smart Restock + บันทึกรายจ่ายอัตโนมัติ)
+function openRestockModal(ingredientId) {
+  const item = ingredientById(ingredientId);
+  if (!item) return;
+
+  const fields = [
+    `<div class="field"><label>วัตถุดิบ</label><strong style="font-size: 16px;">${item.name}</strong></div>`,
+    `<div class="field"><label>รายละเอียดแพ็กอ้างอิง</label><span>บรรจุห่อละ: ${item.packageSize} ${item.unit} · ราคาซื้อแพ็กละ: ${money(item.packagePrice)}</span></div>`,
+    field("packages", "จำนวนแพ็กที่สั่งซื้อ", 1, "number"),
+    field("totalPrice", "รวมราคาสั่งจ่ายจริง (บาท)", item.packagePrice, "number"),
+    selectField("paymentMethod", "ชำระด้วยเงิน", "เงินสด", [["เงินสด", "เงินสด"], ["โอนเงิน", "โอนเงิน"], ["บัตรเครดิต", "บัตรเครดิต"]])
+  ];
+
+  openModal(`สั่งซื้อ/เติมสต็อกวัตถุดิบ`, fields, (values) => {
+    const pkgs = number(values.packages);
+    const costTotal = number(values.totalPrice);
+    const payMethod = values.paymentMethod;
+
+    if (pkgs <= 0) {
+      alert("จำนวนแพ็กที่ซื้อต้องมากกว่า 0");
+      return;
+    }
+
+    // 1. อัปเดตสต็อกจริง
+    const increment = pkgs * item.packageSize;
+    item.stock = number(item.stock) + increment;
+
+    // 2. สร้างบันทึกรายจ่ายเข้าระบบออโต้
+    const newExp = {
+      id: "exp_" + uid(),
+      date: selectedDate,
+      category: "วัตถุดิบ",
+      amount: costTotal,
+      description: `ซื้อวัตถุดิบ: ${item.name} x${pkgs} แพ็ก (+${increment.toLocaleString("th-TH")} ${item.unit})`,
+      paymentMethod: payMethod,
+      createdAt: new Date().toISOString(),
+    };
+
+    if (!state.expenses) state.expenses = [];
+    state.expenses.push(newExp);
+
+    saveState();
+    render();
+    alert(`เติมสต็อกสำเร็จ: บวกวัตถุดิบเพิ่ม ${increment} ${item.unit} และบันทึกรายจ่าย ${money(costTotal)} เข้าระบบแล้ว`);
+  });
+
+  // อัปเดตราคารวมออโต้ตามแพ็กที่ระบุ
+  const pkgsInput = document.getElementById("packages");
+  const totalInput = document.getElementById("totalPrice");
+  if (pkgsInput && totalInput) {
+    pkgsInput.addEventListener("input", (e) => {
+      const v = number(e.target.value);
+      totalInput.value = (v * item.packagePrice).toFixed(2);
+    });
+  }
 }
 
 function openRecipeModal(index = null) {
@@ -729,6 +1222,7 @@ function field(name, label, value, type) {
   return `<div class="field"><label for="${name}">${label}</label><input id="${name}" name="${name}" type="${type}" step="0.001" value="${String(value).replaceAll('"', "&quot;")}" required /></div>`;
 }
 
+// Helper ฟิลด์สำหรับ select input ในโมดอล
 function selectField(name, label, value, options) {
   return `
     <div class="field">
@@ -758,6 +1252,29 @@ function closeModal() {
   document.getElementById("modalBackdrop").classList.add("hidden");
 }
 
+// Theme management
+function initTheme() {
+  const theme = localStorage.getItem("coffee-pos-theme") || "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.textContent = theme === "dark" ? "🌙" : "🌞";
+  }
+}
+
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  const next = current === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("coffee-pos-theme", next);
+  
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.textContent = next === "dark" ? "🌙" : "🌞";
+  }
+});
+
+// Event delegation
 document.addEventListener("click", (event) => {
   const openTabTarget = event.target.closest("[data-open-tab]");
   if (openTabTarget) {
@@ -808,15 +1325,21 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.ingredientAdd !== undefined) openIngredientModal();
   if (target.dataset.ingredientEdit) openIngredientModal(ingredientById(target.dataset.ingredientEdit));
+  if (target.dataset.ingredientRestock) openRestockModal(target.dataset.ingredientRestock);
   if (target.dataset.ingredientDelete && confirm("ลบวัตถุดิบนี้? สูตร SOP ที่เกี่ยวข้องจะถูกลบด้วย")) {
     state.ingredients = state.ingredients.filter((item) => item.id !== target.dataset.ingredientDelete);
     state.recipes = state.recipes.filter((row) => row.ingredientId !== target.dataset.ingredientDelete);
     saveState();
     render();
   }
+  if (target.dataset.expenseDelete && confirm("ยืนยันต้องการลบรายจ่ายรายการนี้?")) {
+    state.expenses = (state.expenses || []).filter((exp) => exp.id !== target.dataset.expenseDelete);
+    saveState();
+    render();
+  }
   if (target.dataset.orderAddMore) {
     const order = dailyOrders().find((item) => item.id === target.dataset.orderAddMore);
-    cart = structuredClone(order.items);
+    cart = JSON.parse(JSON.stringify(order.items));
     editingPendingOrderId = order.id;
     activeTab = "pos";
     render();
@@ -861,4 +1384,24 @@ document.getElementById("modalBackdrop").addEventListener("click", (event) => {
   if (event.target.id === "modalBackdrop") closeModal();
 });
 
-render();
+init();
+
+// ==========================================
+//  ASYNC INIT — โหลด Firebase ก่อน render
+// ==========================================
+async function init() {
+  initTheme();
+  if (FIREBASE_ENABLED && db) {
+    setSyncStatus("syncing");
+    const fbState = await loadStateFromFirebase();
+    if (fbState) {
+      state = fbState;
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+    subscribeFirebase();
+    setSyncStatus(db ? "synced" : "local");
+  } else {
+    setSyncStatus("local");
+  }
+  render();
+}
